@@ -1,0 +1,49 @@
+# Movable Block Entities
+
+A Fabric mod for Minecraft 26.3 that lets pistons move selected block entities without losing their serialized state. FrozenLib provides the piston/block-entity bridge; this mod supplies the allow-list, connected-block rules, and optional CC: Tweaked live-computer handoff.
+
+## Target
+- Minecraft 26.3
+- Fabric Loader 0.19.5+
+- Java 25
+- FrozenLib 3.0.3-mc26.3
+- Fabric API 0.166.2+26.3
+
+## Build
+Use Gradle 9.2.1 with JDK 25:
+
+```sh
+gradle build
+```
+
+The built mod is in `build/libs/`.
+
+## Behavior
+
+- Normal and trapped chests are pushable; ender chests are explicitly excluded. FrozenLib's chest resolver keeps valid double-chest pairs together.
+- Wooden shelves are pushable. FrozenLib's shelf resolver keeps connected shelf chains together and its shelf move hook clears the powered state during movement.
+- Wall signs are included. Standing signs and both hanging-sign variants are intentionally excluded.
+- Vanilla furnace, smoker, blast furnace, campfire, jukebox, brewing stand, beehive, hopper, crafter, dispenser, dropper, lectern, decorated pot and the listed storage/utility block entities are included.
+- Grindstones, anvils, composters and daylight detectors do not have persistent block entities in vanilla; their normal block state moves with the block.
+- Vanilla and CC: Tweaked lecterns have their powered flag cleared after a piston move. Their saved book data is restored by FrozenLib's block-entity serialization.
+- CC: Tweaked is optional. When it is installed, the piston hook transfers the live CC computer instance from the old block entity to the restored one. This is especially important for turtles, whose running Lua task queue and brain are runtime objects and are not represented by a plain block-entity NBT reload.
+
+## CC: Tweaked
+
+The compatibility hook is reflection-based so CC: Tweaked is not a hard dependency. It targets the CC: Tweaked 26.3 class layout (the `mc-26.3` branch / 1.122.x line). Install a matching Fabric build of CC: Tweaked to enable the integration.
+
+## Bedrock parity
+
+This is a Java Edition piston implementation built on FrozenLib. It does not attempt to reproduce Bedrock Edition's distinct piston limits, quasi-connectivity/redstone behavior, or every Bedrock block-movement rule.
+
+## Test checklist
+
+Test in a disposable world before using it on valuable builds:
+1. Move a chest with items and a valid double chest using a piston; confirm both halves and inventories move together.
+2. Move a chained shelf with the power indicator active; confirm the chain moves together and power is reset.
+3. Move each wall-sign wood variant and verify text; verify standing and hanging signs remain immovable.
+4. Interrupt and resume smelting, smoking, blasting, brewing and campfire cooking; move a hopper/crafter/dispenser/dropper with contents.
+5. Move a vanilla lectern and CC: Tweaked lectern with a book; confirm the book remains and the powered flag resets.
+6. With CC: Tweaked installed, run a long-lived turtle program, push the turtle, and verify the same computer ID continues executing. Repeat for basic/advanced computers and turtles, monitors, disk drive, printer, speaker, relay and wired modem.
+
+CC: Tweaked live-instance transfer is implemented but should be validated in an actual 26.3 Fabric runtime; this repository has not been game-launched in the authoring environment.
