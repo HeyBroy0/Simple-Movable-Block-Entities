@@ -20,9 +20,7 @@ public final class MovableBlockEntityMoveHooks {
 
     public static void afterMove(Level level, BlockPos pos, BlockState movedState) {
         BlockEntity movedEntity = level.getBlockEntity(pos);
-        if (movedEntity != null) {
-            OptionalCcHooks.finish(movedEntity);
-        }
+        OptionalCcHooks.finish(level, movedEntity);
 
         // Keep the book, but do not leave a lectern in its powered state after piston travel.
         if (isLectern(movedState) && movedState.hasProperty(BlockStateProperties.POWERED)

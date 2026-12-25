@@ -2,6 +2,7 @@ package dev.heybro.movablebe.compat;
 
 import dev.heybro.movablebe.MovableBlockEntities;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.lang.reflect.InvocationTargetException;
@@ -18,12 +19,22 @@ public final class OptionalCcHooks {
     private OptionalCcHooks() {
     }
 
-    public static void capture(BlockEntity source) {
-        invoke("capture", new Class<?>[]{BlockEntity.class}, source);
+    public static void capture(Level level, BlockEntity source) {
+        invoke(
+            "capture",
+            new Class<?>[]{Level.class, BlockEntity.class},
+            level,
+            source
+        );
     }
 
-    public static void finish(BlockEntity destination) {
-        invoke("finish", new Class<?>[]{BlockEntity.class}, destination);
+    public static void finish(Level level, BlockEntity destination) {
+        invoke(
+            "finish",
+            new Class<?>[]{Level.class, BlockEntity.class},
+            level,
+            destination
+        );
     }
 
     /**
@@ -45,15 +56,15 @@ public final class OptionalCcHooks {
         }
     }
 
-    private static void invoke(String methodName, Class<?>[] parameterTypes, Object argument) {
-        if (argument == null || !FabricLoader.getInstance().isModLoaded("computercraft")) {
+    private static void invoke(String methodName, Class<?>[] parameterTypes, Object... arguments) {
+        if (!FabricLoader.getInstance().isModLoaded("computercraft")) {
             return;
         }
 
         try {
             Class<?> tracker = Class.forName(TRACKER, true, OptionalCcHooks.class.getClassLoader());
             Method method = tracker.getMethod(methodName, parameterTypes);
-            method.invoke(null, argument);
+            method.invoke(null, arguments);
         } catch (ClassNotFoundException | NoSuchMethodException | IllegalAccessException
                  | InvocationTargetException exception) {
             MovableBlockEntities.LOGGER.error(

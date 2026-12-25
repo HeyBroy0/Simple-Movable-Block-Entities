@@ -1,7 +1,6 @@
 package dev.heybro.movablebe;
 
 import net.frozenblock.lib.tag.api.ConventionalBlockTags;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -23,7 +22,7 @@ public final class MovableBlockRules {
      * replaces the movablebe tag. FrozenLib's own side-effect tag still includes this
      * same allow-list, and PistonBaseBlockMixin enforces the no-side-effects flag too.
      */
-    private static final Set<Identifier> EXPLICIT_BLOCK_ENTITY_BLOCKS = Set.of(
+    private static final Set<Identifier> EXPLICIT_MOVABLE_BLOCKS = Set.of(
         id("minecraft", "chest"),
         id("minecraft", "trapped_chest"),
         id("minecraft", "furnace"),
@@ -41,6 +40,10 @@ public final class MovableBlockRules {
         id("minecraft", "dropper"),
         id("minecraft", "lectern"),
         id("minecraft", "decorated_pot"),
+        id("minecraft", "grindstone"),
+        id("minecraft", "anvil"),
+        id("minecraft", "chipped_anvil"),
+        id("minecraft", "damaged_anvil"),
         id("computercraft", "computer_normal"),
         id("computercraft", "computer_advanced"),
         id("computercraft", "turtle_normal"),
@@ -71,7 +74,19 @@ public final class MovableBlockRules {
 
         Identifier key = BuiltInRegistries.BLOCK.getKey(state.getBlock());
         return state.is(MovableBlockTags.MOVABLE_BLOCK_ENTITIES)
-            || EXPLICIT_BLOCK_ENTITY_BLOCKS.contains(key);
+            || EXPLICIT_MOVABLE_BLOCKS.contains(key);
+    }
+
+    /**
+     * These vanilla blocks have a hard-coded immovable piston reaction despite
+     * being ordinary blocks rather than block entities. The mixin changes only
+     * these four registry entries to NORMAL.
+     */
+    public static boolean overridesPistonPushReaction(BlockState state) {
+        return state.is(Blocks.GRINDSTONE)
+            || state.is(Blocks.ANVIL)
+            || state.is(Blocks.CHIPPED_ANVIL)
+            || state.is(Blocks.DAMAGED_ANVIL);
     }
 
     public static boolean isChest(BlockState state) {

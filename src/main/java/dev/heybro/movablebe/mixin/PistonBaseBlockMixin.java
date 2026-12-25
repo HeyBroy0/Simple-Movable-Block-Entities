@@ -3,7 +3,6 @@ package dev.heybro.movablebe.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.heybro.movablebe.MovableBlockRules;
-import dev.heybro.movablebe.compat.OptionalCcHooks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.piston.PistonBaseBlock;
@@ -13,9 +12,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Slice;
 
 /**
- * Preserve the original live CC: Tweaked computer before its block entity is detached,
- * and ensure FrozenLib's block-entity removal-side-effect suppression is applied to
- * every block entity in this mod's allow-list.
+ * Ensure FrozenLib's block-entity removal-side-effect suppression is applied to every
+ * block entity in this mod's allow-list. Live CC runtime capture occurs at FrozenLib's
+ * own block-entity serialization hook, not at this later source-removal call.
  */
 @Mixin(PistonBaseBlock.class)
 public abstract class PistonBaseBlockMixin {
@@ -33,7 +32,7 @@ public abstract class PistonBaseBlockMixin {
             )
         )
     )
-    private boolean movablebe$captureAndPreserveBlockEntity(
+    private boolean movablebe$preserveBlockEntityOnRemoval(
         Level level,
         BlockPos pos,
         BlockState replacement,
@@ -42,10 +41,8 @@ public abstract class PistonBaseBlockMixin {
     ) {
         BlockState sourceState = level.getBlockState(pos);
         if (sourceState.hasBlockEntity() && MovableBlockRules.canMove(sourceState)) {
-            // CC needs its live ServerComputer while the piston entity carries the
-            // serialized state. Other block entities need their removal callbacks
-            // suppressed so containers do not spill contents at the source.
-            OptionalCcHooks.capture(level.getBlockEntity(pos));
+            // Skip block-entity pre-removal side effects so containers do not spill
+            // their contents at the source while FrozenLib carries their saved NBT.
             flags |= PistonBaseBlock.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS;
         }
 
