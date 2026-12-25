@@ -27,6 +27,8 @@ repositories {
             includeGroup "maven.modrinth"
         }
     }
+
+    mavenCentral()
 }
 
 dependencies {
@@ -39,6 +41,9 @@ dependencies {
 
     // Optional at runtime. Used only to compile the CC: Tweaked live-state handoff.
     compileOnly "maven.modrinth:gu7yAYhd:${computercraft_modrinth_version}"
+
+    // Used by the piston lifecycle mixin's @WrapOperation.
+    compileOnly "io.github.llamalad7:mixinextras-common:0.5.4"
 }
 
 processResources {
