@@ -7,9 +7,11 @@ A Fabric mod for Minecraft 26.3 that lets pistons move selected block entities w
 - Fabric Loader 0.19.5+
 - Java 25
 - Fabric API 0.166.2+26.3
+- Fabric Loom 1.20-SNAPSHOT (non-remapping)
 - FrozenLib 3.0.3-mc26.3
-- Fabric Loom 1.19.3
 - Gradle 9.9.0
+
+Minecraft 26.3 is unobfuscated. The project uses Mojang's class and method names directly and intentionally does not declare a Yarn or official-mappings dependency.
 
 ## Build
 With JDK 25 and Gradle 9.9.0 installed:
