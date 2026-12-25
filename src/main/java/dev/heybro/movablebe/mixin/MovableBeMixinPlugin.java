@@ -20,7 +20,7 @@ public final class MovableBeMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        if (mixinClassName.endsWith("AbstractComputerBlockEntityAccessor")) {
+        if (mixinClassName.contains(".cc.")) {
             return FabricLoader.getInstance().isModLoaded("computercraft");
         }
         return true;

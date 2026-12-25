@@ -6,7 +6,9 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "PistonBaseBlockMixin",
-    "cc.AbstractComputerBlockEntityAccessor"
+    "cc.AbstractComputerBlockEntityAccessor",
+    "cc.AbstractComputerBlockEntityMixin",
+    "cc.TurtleBlockEntityMixin"
   ],
   "injectors": {
     "defaultRequire": 0

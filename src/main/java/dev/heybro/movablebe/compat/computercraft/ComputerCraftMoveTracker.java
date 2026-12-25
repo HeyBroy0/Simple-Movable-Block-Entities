@@ -29,16 +29,25 @@ public final class ComputerCraftMoveTracker {
             return;
         }
 
+        PENDING.put(computerId, computer);
+
         if (computer instanceof TurtleBlockEntity turtle) {
             // Suppress neighbour processing while the block is in the piston transition.
             turtle.notifyMoveStart();
         }
 
-        PENDING.put(computerId, computer);
         while (PENDING.size() > MAX_PENDING_MOVES) {
             Integer eldest = PENDING.keySet().iterator().next();
             PENDING.remove(eldest);
         }
+    }
+
+    /**
+     * Called from optional CC unload mixins. A source captured for piston transit must
+     * retain its live ServerComputer until the destination block entity claims it.
+     */
+    public static boolean shouldSuppressUnload(AbstractComputerBlockEntity source) {
+        return PENDING.containsValue(source);
     }
 
     public static void finish(BlockEntity destinationEntity) {

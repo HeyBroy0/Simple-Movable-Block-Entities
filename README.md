@@ -8,15 +8,17 @@ A Fabric mod for Minecraft 26.3 that lets pistons move selected block entities w
 - Java 25
 - Fabric API 0.166.2+26.3
 - FrozenLib 3.0.3-mc26.3
+- Fabric Loom 1.19.3
+- Gradle 9.9.0
 
 ## Build
-Use Gradle 9.2.1 with JDK 25:
+With JDK 25 and Gradle 9.9.0 installed:
 
 ```sh
 gradle build
 ```
 
-The built mod is in `build/libs/`.
+The built mod is in `build/libs/`. GitHub Actions runs the same build on pushes and pull requests.
 
 ## Behavior
 
@@ -26,11 +28,11 @@ The built mod is in `build/libs/`.
 - Vanilla furnace, smoker, blast furnace, campfire, jukebox, brewing stand, beehive, bee nest, hopper, crafter, dispenser, dropper, lectern, decorated pot and the listed storage/utility block entities are included.
 - Grindstones, anvils, composters and daylight detectors do not have persistent block entities in vanilla; their normal block state moves with the block.
 - Vanilla and CC: Tweaked lecterns have their powered flag cleared after a piston move. Their saved book data is restored by FrozenLib's block-entity serialization.
-- CC: Tweaked is optional. When it is installed, the compatibility hook transfers the live CC computer instance from the old block entity to the restored one. This is especially important for turtles, whose running Lua task queue and brain are runtime objects and are not represented by a plain block-entity NBT reload.
+- CC: Tweaked is optional. When installed, compatibility hooks preserve the live ServerComputer through the piston transit and transfer it to the restored block entity. This prevents the source-removal lifecycle from shutting down a running computer. Turtle transfers also adopt the original brain, inventory, snapshots and queued commands.
 
 ## CC: Tweaked
 
-CC: Tweaked is a compile-only compatibility target, not a required runtime dependency. The compatibility target is CC: Tweaked 1.122.0 for Minecraft 26.3 (Modrinth version ID `6Vr5Iwam`). The optional mixin is skipped when CC: Tweaked is absent.
+CC: Tweaked is a compile-only compatibility target, not a required runtime dependency. The compatibility target is CC: Tweaked 1.122.0 for Minecraft 26.3 (Modrinth version ID `6Vr5Iwam`). The optional mixins are skipped when CC: Tweaked is absent.
 
 The turtle handoff follows CC: Tweaked's own live-move implementation: the restored turtle adopts the original turtle's brain, inventory, running computer instance and command queue rather than trying to reconstruct them from NBT alone. Normal and advanced computer block entities transfer the existing server-computer identity/runtime instance as well.
 
