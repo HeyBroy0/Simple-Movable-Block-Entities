@@ -28,7 +28,7 @@
     "minecraft": "~26.3",
     "java": ">=25",
     "fabric-api": ">=0.166.2",
-    "frozenlib": "3.0.3-mc26.3"
+    "frozenlib": ">=3.0.3"
   },
   "suggests": {
     "computercraft": "*"
