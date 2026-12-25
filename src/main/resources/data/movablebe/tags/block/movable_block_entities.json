@@ -1,0 +1,48 @@
+{
+  "replace": false,
+  "values": [
+    "#c:chests",
+    "#minecraft:wooden_shelves",
+    "#minecraft:wall_signs",
+
+    "minecraft:chest",
+    "minecraft:trapped_chest",
+
+    "minecraft:furnace",
+    "minecraft:smoker",
+    "minecraft:blast_furnace",
+    "minecraft:campfire",
+    "minecraft:soul_campfire",
+    "minecraft:jukebox",
+    "minecraft:brewing_stand",
+    "minecraft:beehive",
+    "minecraft:bee_nest",
+    "minecraft:hopper",
+    "minecraft:crafter",
+    "minecraft:dispenser",
+    "minecraft:dropper",
+    "minecraft:lectern",
+    "minecraft:decorated_pot",
+
+    "minecraft:grindstone",
+    "minecraft:anvil",
+    "minecraft:chipped_anvil",
+    "minecraft:damaged_anvil",
+    "minecraft:composter",
+    "minecraft:daylight_detector",
+
+    "computercraft:computer_normal",
+    "computercraft:computer_advanced",
+    "computercraft:turtle_normal",
+    "computercraft:turtle_advanced",
+    "computercraft:monitor_normal",
+    "computercraft:monitor_advanced",
+    "computercraft:disk_drive",
+    "computercraft:printer",
+    "computercraft:speaker",
+    "computercraft:redstone_relay",
+    "computercraft:wired_modem",
+    "computercraft:wired_modem_full",
+    "computercraft:lectern"
+  ]
+}

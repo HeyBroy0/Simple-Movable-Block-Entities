@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "movablebe",
+  "version": "${version}",
+  "name": "Simple Movable Block Entities",
+  "description": "Move selected vanilla and CC: Tweaked block entities with pistons while keeping their state.",
+  "authors": [
+    "HeyBroy0"
+  ],
+  "contact": {
+    "sources": "https://github.com/HeyBroy0/Simple-Movable-Block-Entities"
+  },
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.heybro.movablebe.MovableBlockEntities"
+    ],
+    "frozenlib:events": [
+      "dev.heybro.movablebe.MovablePistonEvents"
+    ]
+  },
+  "mixins": [
+    "movablebe.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": ">=0.166.2",
+    "frozenlib": ">=3.0.3"
+  },
+  "suggests": {
+    "computercraft": "*"
+  }
+}

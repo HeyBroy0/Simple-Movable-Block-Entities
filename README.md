@@ -6,8 +6,8 @@ A Fabric mod for Minecraft 26.3 that lets pistons move selected block entities w
 - Minecraft 26.3
 - Fabric Loader 0.19.5+
 - Java 25
-- FrozenLib 3.0.3-mc26.3
 - Fabric API 0.166.2+26.3
+- FrozenLib 3.0.3-mc26.3
 
 ## Build
 Use Gradle 9.2.1 with JDK 25:
@@ -20,17 +20,19 @@ The built mod is in `build/libs/`.
 
 ## Behavior
 
-- Normal and trapped chests are pushable; ender chests are explicitly excluded. FrozenLib's chest resolver keeps valid double-chest pairs together.
+- All conventional chests (including normal and trapped chests) are pushable; ender chests are explicitly rejected. FrozenLib's chest resolver keeps valid double-chest pairs together.
 - Wooden shelves are pushable. FrozenLib's shelf resolver keeps connected shelf chains together and its shelf move hook clears the powered state during movement.
 - Wall signs are included. Standing signs and both hanging-sign variants are intentionally excluded.
-- Vanilla furnace, smoker, blast furnace, campfire, jukebox, brewing stand, beehive, hopper, crafter, dispenser, dropper, lectern, decorated pot and the listed storage/utility block entities are included.
+- Vanilla furnace, smoker, blast furnace, campfire, jukebox, brewing stand, beehive, bee nest, hopper, crafter, dispenser, dropper, lectern, decorated pot and the listed storage/utility block entities are included.
 - Grindstones, anvils, composters and daylight detectors do not have persistent block entities in vanilla; their normal block state moves with the block.
 - Vanilla and CC: Tweaked lecterns have their powered flag cleared after a piston move. Their saved book data is restored by FrozenLib's block-entity serialization.
-- CC: Tweaked is optional. When it is installed, the piston hook transfers the live CC computer instance from the old block entity to the restored one. This is especially important for turtles, whose running Lua task queue and brain are runtime objects and are not represented by a plain block-entity NBT reload.
+- CC: Tweaked is optional. When it is installed, the compatibility hook transfers the live CC computer instance from the old block entity to the restored one. This is especially important for turtles, whose running Lua task queue and brain are runtime objects and are not represented by a plain block-entity NBT reload.
 
 ## CC: Tweaked
 
-The compatibility hook is reflection-based so CC: Tweaked is not a hard dependency. It targets the CC: Tweaked 26.3 class layout (the `mc-26.3` branch / 1.122.x line). Install a matching Fabric build of CC: Tweaked to enable the integration.
+CC: Tweaked is a compile-only compatibility target, not a required runtime dependency. The compatibility target is CC: Tweaked 1.122.0 for Minecraft 26.3 (Modrinth version ID `6Vr5Iwam`). The optional mixin is skipped when CC: Tweaked is absent.
+
+The turtle handoff follows CC: Tweaked's own live-move implementation: the restored turtle adopts the original turtle's brain, inventory, running computer instance and command queue rather than trying to reconstruct them from NBT alone. Normal and advanced computer block entities transfer the existing server-computer identity/runtime instance as well.
 
 ## Bedrock parity
 
@@ -46,4 +48,4 @@ Test in a disposable world before using it on valuable builds:
 5. Move a vanilla lectern and CC: Tweaked lectern with a book; confirm the book remains and the powered flag resets.
 6. With CC: Tweaked installed, run a long-lived turtle program, push the turtle, and verify the same computer ID continues executing. Repeat for basic/advanced computers and turtles, monitors, disk drive, printer, speaker, relay and wired modem.
 
-CC: Tweaked live-instance transfer is implemented but should be validated in an actual 26.3 Fabric runtime; this repository has not been game-launched in the authoring environment.
+The repository includes the CC: Tweaked live-instance transfer, but it has not been game-launched in this authoring environment. The in-game checklist above is still required to validate runtime behavior on an actual 26.3 Fabric instance.
