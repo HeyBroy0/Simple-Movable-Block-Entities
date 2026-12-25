@@ -20,7 +20,7 @@ public abstract class PistonReactionMixin {
     private void movablebe$allowAnvilsAndGrindstones(CallbackInfoReturnable<PushReaction> cir) {
         BlockState state = (BlockState) (Object) this;
         if (MovableBlockRules.overridesPistonPushReaction(state)) {
-            cir.setReturnValue(PushReaction.NORMAL);
+            cir.setReturnValue(PushReaction.PUSH_PULL);
         }
     }
 }

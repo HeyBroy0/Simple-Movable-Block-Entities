@@ -28,7 +28,7 @@ The built mod is in `build/libs/`. Each successful GitHub Actions build uploads 
 - FrozenLib's piston adhesion events are used for chests and wooden shelves. A double chest only adheres to its valid other half; a shelf only adheres to its matching side-chain neighbor. The mod vetoes adhesion between either of those blocks and unrelated blocks, including slime and honey blocks.
 - Wall signs are included. Standing signs and both hanging-sign variants are intentionally excluded.
 - Vanilla furnace, smoker, blast furnace, campfire, jukebox, brewing stand, beehive, bee nest, hopper, crafter, dispenser, dropper, lectern, and decorated pot are included.
-- Grindstones and all three anvil states are ordinary blocks rather than block entities. A piston-reaction mixin explicitly changes only these four vanilla blocks to `NORMAL`, allowing pistons to move them.
+- Grindstones and all three anvil states are ordinary blocks rather than block entities. A piston-reaction mixin explicitly changes only these four vanilla blocks to `PUSH_PULL` (the 26.3 equivalent of normal push/pull behavior), allowing pistons to move them.
 - Composter and daylight detector also have no persistent vanilla block entity; their normal block state moves with the block.
 - Vanilla and CC: Tweaked lecterns have their powered flag cleared after a piston move. Their saved book data is restored by FrozenLib's block-entity serialization.
 - Block-entity NBT travels inside FrozenLib's `PistonMovingBlockEntity` payload. That payload is written and read with the moving piston entity, so a world save/reopen during piston travel does not depend on a static Java-side map.
