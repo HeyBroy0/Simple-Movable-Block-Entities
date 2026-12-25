@@ -3,51 +3,52 @@ package dev.heybro.movablebe.compat.computercraft;
 import dan200.computercraft.shared.computer.blocks.AbstractComputerBlockEntity;
 import dan200.computercraft.shared.turtle.blocks.TurtleBlockEntity;
 import dev.heybro.movablebe.mixin.cc.AbstractComputerBlockEntityAccessor;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Holds the original live CC: Tweaked block entity while FrozenLib's piston movement
- * serializes and restores the block entity. Computer IDs are unique within a world.
+ * Holds the original live CC: Tweaked block entity only for the duration of an in-world
+ * piston move. The durable copy remains in FrozenLib's serialized piston payload.
  */
 public final class ComputerCraftMoveTracker {
-    private static final int MAX_PENDING_MOVES = 256;
-    private static final Map<Integer, AbstractComputerBlockEntity> PENDING = new LinkedHashMap<>();
+    private record PendingKey(Level level, int computerId) {
+    }
+
+    private static final Map<PendingKey, AbstractComputerBlockEntity> PENDING = new LinkedHashMap<>();
 
     private ComputerCraftMoveTracker() {
     }
 
-    public static void capture(BlockEntity blockEntity) {
+    public static synchronized void capture(BlockEntity blockEntity) {
         if (!(blockEntity instanceof AbstractComputerBlockEntity computer)) {
             return;
         }
 
         int computerId = computer.getComputerID();
-        if (computerId < 0) {
+        Level level = computer.getLevel();
+        if (computerId < 0 || level == null) {
             return;
         }
 
-        PENDING.put(computerId, computer);
+        PENDING.put(new PendingKey(level, computerId), computer);
 
         if (computer instanceof TurtleBlockEntity turtle) {
             // Suppress neighbour processing while the block is in the piston transition.
             turtle.notifyMoveStart();
         }
-
-        while (PENDING.size() > MAX_PENDING_MOVES) {
-            Integer eldest = PENDING.keySet().iterator().next();
-            PENDING.remove(eldest);
-        }
     }
 
     /**
-     * Called from optional CC unload mixins. A source captured for piston transit must
-     * retain its live ServerComputer until the destination block entity claims it.
+     * Suppress CC's normal unload only for the exact source entity captured in this world.
      */
-    public static boolean shouldSuppressUnload(AbstractComputerBlockEntity source) {
-        return PENDING.containsValue(source);
+    public static synchronized boolean shouldSuppressUnload(AbstractComputerBlockEntity source) {
+        int computerId = source.getComputerID();
+        Level level = source.getLevel();
+        return computerId >= 0 && level != null
+            && PENDING.get(new PendingKey(level, computerId)) == source;
     }
 
     public static void finish(BlockEntity destinationEntity) {
@@ -56,19 +57,23 @@ public final class ComputerCraftMoveTracker {
         }
 
         int computerId = destination.getComputerID();
-        if (computerId < 0) {
+        Level level = destination.getLevel();
+        if (computerId < 0 || level == null) {
             return;
         }
 
-        AbstractComputerBlockEntity source = PENDING.remove(computerId);
+        AbstractComputerBlockEntity source;
+        synchronized (ComputerCraftMoveTracker.class) {
+            source = PENDING.remove(new PendingKey(level, computerId));
+        }
         if (source == null || source == destination) {
             return;
         }
 
         if (destination instanceof TurtleBlockEntity newTurtle
             && source instanceof TurtleBlockEntity oldTurtle) {
-            // CC: Tweaked's own turtle movement uses this method to transfer the running
-            // computer, brain, queued commands, inventory, upgrades and snapshots.
+            // Follow CC: Tweaked's own turtle movement: transfer the original runtime,
+            // brain, inventory, upgrades, snapshots and queued commands.
             newTurtle.transferStateFrom(oldTurtle);
             newTurtle.updateRedstone();
             newTurtle.updateInputsImmediately();
@@ -79,5 +84,13 @@ public final class ComputerCraftMoveTracker {
             destination.updateRedstone();
             destination.updateInputsImmediately();
         }
+    }
+
+    /**
+     * Called at server startup and shutdown. Never retain live block entities across worlds;
+     * computer IDs can be reused by a later save opened in the same game process.
+     */
+    public static synchronized void clear() {
+        PENDING.clear();
     }
 }

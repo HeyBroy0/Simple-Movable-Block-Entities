@@ -2,6 +2,7 @@ package dev.heybro.movablebe.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import dev.heybro.movablebe.MovableBlockRules;
 import dev.heybro.movablebe.compat.OptionalCcHooks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
@@ -12,10 +13,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Slice;
 
 /**
- * Capture an optional CC: Tweaked live computer before the source block entity is detached.
- *
- * The injection point intentionally matches FrozenLib's source-removal operation in
- * PistonBaseBlock.moveBlocks, so this hook runs while the original block entity is available.
+ * Preserve the original live CC: Tweaked computer before its block entity is detached,
+ * and ensure FrozenLib's block-entity removal-side-effect suppression is applied to
+ * every block entity in this mod's allow-list.
  */
 @Mixin(PistonBaseBlock.class)
 public abstract class PistonBaseBlockMixin {
@@ -33,14 +33,22 @@ public abstract class PistonBaseBlockMixin {
             )
         )
     )
-    private boolean movablebe$captureLiveComputer(
+    private boolean movablebe$captureAndPreserveBlockEntity(
         Level level,
         BlockPos pos,
         BlockState replacement,
         int flags,
         Operation<Boolean> original
     ) {
-        OptionalCcHooks.capture(level.getBlockEntity(pos));
+        BlockState sourceState = level.getBlockState(pos);
+        if (sourceState.hasBlockEntity() && MovableBlockRules.canMove(sourceState)) {
+            // CC needs its live ServerComputer while the piston entity carries the
+            // serialized state. Other block entities need their removal callbacks
+            // suppressed so containers do not spill contents at the source.
+            OptionalCcHooks.capture(level.getBlockEntity(pos));
+            flags |= PistonBaseBlock.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS;
+        }
+
         return original.call(level, pos, replacement, flags);
     }
 }

@@ -15,13 +15,13 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class MovablePistonEvents implements
     PistonEvents.DetermineBlockEntityPushResult,
+    PistonEvents.DetermineBlockStickiness,
+    PistonEvents.TryStickBlocksTogether,
     PistonEvents.OnMovingBlockSet,
     CommonEventEntrypoint {
 
     @Override
     public PistonEvents.PushResult determineBlockEntityPushResult(BlockState state, @Nullable Direction direction) {
-        // FAIL is deliberate: PASS would fall through to FrozenLib's broad conventional chest tag
-        // and could accidentally make an Ender Chest movable.
         if (state.is(Blocks.ENDER_CHEST)) {
             return PistonEvents.PushResult.FAIL;
         }
@@ -29,6 +29,35 @@ public final class MovablePistonEvents implements
         return MovableBlockRules.canMove(state)
             ? PistonEvents.PushResult.SUCCESS
             : PistonEvents.PushResult.PASS;
+    }
+
+    @Override
+    public PistonEvents.StickyResult determineBlockStickiness(BlockState state, Direction direction) {
+        if (!MovableBlockRules.isAdhesionBlock(state)) {
+            return PistonEvents.StickyResult.PASS;
+        }
+
+        return MovableBlockRules.canMove(state)
+            ? PistonEvents.StickyResult.SUCCESS
+            : PistonEvents.StickyResult.FAIL;
+    }
+
+    @Override
+    public PistonEvents.StickTogetherResult tryStickBlocksTogether(
+        BlockState previousState,
+        BlockState nextState,
+        Direction direction
+    ) {
+        // Leave vanilla slime/honey behavior untouched unless a chest or shelf is
+        // involved. Such blocks may only adhere to their own connected counterpart.
+        if (!MovableBlockRules.isAdhesionBlock(previousState)
+            && !MovableBlockRules.isAdhesionBlock(nextState)) {
+            return PistonEvents.StickTogetherResult.PASS;
+        }
+
+        return MovableBlockRules.canStickConnectedParts(previousState, nextState, direction)
+            ? PistonEvents.StickTogetherResult.SUCCESS
+            : PistonEvents.StickTogetherResult.FAIL;
     }
 
     @Override

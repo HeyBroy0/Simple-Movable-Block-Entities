@@ -1,6 +1,6 @@
 # Movable Block Entities
 
-A Fabric mod for Minecraft 26.3 that lets pistons move selected block entities without losing their serialized state. FrozenLib provides the piston/block-entity bridge; this mod supplies the allow-list, connected-block rules, and optional CC: Tweaked live-computer handoff.
+A Fabric mod for Minecraft 26.3 that lets pistons move selected block entities without losing their serialized state. FrozenLib provides the piston/block-entity bridge and adhesion events; this mod supplies the allow-list, connected-part rules, and optional CC: Tweaked live-computer handoff.
 
 ## Target
 - Minecraft 26.3
@@ -24,13 +24,15 @@ The built mod is in `build/libs/`. Each successful GitHub Actions build uploads 
 
 ## Behavior
 
-- All conventional chests (including normal and trapped chests) are pushable; ender chests are explicitly rejected. FrozenLib's chest resolver keeps valid double-chest pairs together.
-- Wooden shelves are pushable. FrozenLib's shelf resolver keeps connected shelf chains together and its shelf move hook clears the powered state during movement.
+- All conventional chest blocks (including normal and trapped chests) are pushable; ender chests are explicitly rejected.
+- FrozenLib's piston adhesion events are used for chests and wooden shelves. A double chest only adheres to its valid other half; a shelf only adheres to its matching side-chain neighbor. The mod vetoes adhesion between either of those blocks and unrelated blocks, including slime and honey blocks.
 - Wall signs are included. Standing signs and both hanging-sign variants are intentionally excluded.
 - Vanilla furnace, smoker, blast furnace, campfire, jukebox, brewing stand, beehive, bee nest, hopper, crafter, dispenser, dropper, lectern, decorated pot and the listed storage/utility block entities are included.
 - Grindstones, anvils, composters and daylight detectors do not have persistent block entities in vanilla; their normal block state moves with the block.
 - Vanilla and CC: Tweaked lecterns have their powered flag cleared after a piston move. Their saved book data is restored by FrozenLib's block-entity serialization.
-- CC: Tweaked is optional. When installed, compatibility hooks preserve the live ServerComputer through the piston transit and transfer it to the restored block entity. This prevents the source-removal lifecycle from shutting down a running computer. Turtle transfers also adopt the original brain, inventory, snapshots and queued commands.
+- Block-entity NBT travels inside FrozenLib's `PistonMovingBlockEntity` payload. That payload is written and read with the moving piston entity, so a world save/reopen during piston travel does not depend on a static Java-side map.
+- Removal side effects are suppressed for allow-listed block entities during piston movement. This prevents inventories from being dropped at the source while the serialized container is also restored at the destination.
+- CC: Tweaked is optional. When installed, compatibility hooks preserve the live ServerComputer through an in-world piston transit and transfer it to the restored block entity. The pending runtime map is keyed by world and computer ID and is cleared on server startup/shutdown; it is not used as durable storage.
 
 ## CC: Tweaked
 
@@ -45,11 +47,13 @@ This is a Java Edition piston implementation built on FrozenLib. It does not att
 ## Test checklist
 
 Test in a disposable world before using it on valuable builds:
-1. Move a chest with items and a valid double chest using a piston; confirm both halves and inventories move together.
-2. Move a chained shelf with the power indicator active; confirm the chain moves together and power is reset.
-3. Move each wall-sign wood variant and verify text; verify standing and hanging signs remain immovable.
-4. Interrupt and resume smelting, smoking, blasting, brewing and campfire cooking; move a hopper/crafter/dispenser/dropper with contents.
-5. Move a vanilla lectern and CC: Tweaked lectern with a book; confirm the book remains and the powered flag resets.
-6. With CC: Tweaked installed, run a long-lived turtle program, push the turtle, and verify the same computer ID continues executing. Repeat for basic/advanced computers and turtles, monitors, disk drive, printer, speaker, relay and wired modem.
+1. Move a chest with items and a valid double chest using a piston; confirm the inventory only exists at the destination and both halves move together.
+2. Push a chest and a shelf chain against slime and honey blocks from both sides; confirm only the connected chest half or shelf-chain members adhere.
+3. Move a chained shelf with the power indicator active; confirm the chain moves together and power is reset.
+4. Move each wall-sign wood variant and verify text; verify standing and hanging signs remain immovable.
+5. Interrupt and resume smelting, smoking, blasting, brewing and campfire cooking; move a hopper/crafter/dispenser/dropper with contents.
+6. Move a vanilla lectern and CC: Tweaked lectern with a book; confirm the book remains and the powered flag resets.
+7. With CC: Tweaked installed, run a long-lived turtle program, push the turtle, and verify the same computer ID continues executing. Repeat for basic/advanced computers and turtles, monitors, disk drive, printer, speaker, relay and wired modem.
+8. Save and close the world while a piston is carrying a block entity, then reopen it and verify the piston finishes moving and the block entity's data remains intact.
 
-The repository includes the CC: Tweaked live-instance transfer, but it has not been game-launched in this authoring environment. The in-game checklist above is still required to validate runtime behavior on an actual 26.3 Fabric instance.
+The repository includes the CC: Tweaked live-instance transfer, but it has not been game-launched in this authoring environment. A successful compile verifies mappings and bytecode linkage, not the full in-game piston lifecycle; the checklist above is still required on an actual 26.3 Fabric instance.

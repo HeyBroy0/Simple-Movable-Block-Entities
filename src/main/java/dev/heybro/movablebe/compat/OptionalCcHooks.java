@@ -19,22 +19,41 @@ public final class OptionalCcHooks {
     }
 
     public static void capture(BlockEntity source) {
-        invoke("capture", source);
+        invoke("capture", new Class<?>[]{BlockEntity.class}, source);
     }
 
     public static void finish(BlockEntity destination) {
-        invoke("finish", destination);
+        invoke("finish", new Class<?>[]{BlockEntity.class}, destination);
     }
 
-    private static void invoke(String methodName, BlockEntity blockEntity) {
-        if (blockEntity == null || !FabricLoader.getInstance().isModLoaded("computercraft")) {
+    /**
+     * Drop live references from a closed server before another world can reuse computer IDs.
+     * The in-flight block state itself is persisted by FrozenLib in the moving piston entity.
+     */
+    public static void clear() {
+        if (!FabricLoader.getInstance().isModLoaded("computercraft")) {
             return;
         }
 
         try {
             Class<?> tracker = Class.forName(TRACKER, true, OptionalCcHooks.class.getClassLoader());
-            Method method = tracker.getMethod(methodName, BlockEntity.class);
-            method.invoke(null, blockEntity);
+            Method method = tracker.getMethod("clear");
+            method.invoke(null);
+        } catch (ClassNotFoundException | NoSuchMethodException | IllegalAccessException
+                 | InvocationTargetException exception) {
+            MovableBlockEntities.LOGGER.error("Unable to clear optional CC: Tweaked piston state.", exception);
+        }
+    }
+
+    private static void invoke(String methodName, Class<?>[] parameterTypes, Object argument) {
+        if (argument == null || !FabricLoader.getInstance().isModLoaded("computercraft")) {
+            return;
+        }
+
+        try {
+            Class<?> tracker = Class.forName(TRACKER, true, OptionalCcHooks.class.getClassLoader());
+            Method method = tracker.getMethod(methodName, parameterTypes);
+            method.invoke(null, argument);
         } catch (ClassNotFoundException | NoSuchMethodException | IllegalAccessException
                  | InvocationTargetException exception) {
             MovableBlockEntities.LOGGER.error(
