@@ -13,14 +13,14 @@ A Fabric mod for Minecraft 26.3 that lets pistons move selected block entities w
 
 Minecraft 26.3 is unobfuscated. The project uses Mojang's class and method names directly and intentionally does not declare a Yarn or official-mappings dependency.
 
-## Build
+## Build and download
 With JDK 25 and Gradle 9.9.0 installed:
 
 ```sh
 gradle build
 ```
 
-The built mod is in `build/libs/`. GitHub Actions runs the same build on pushes and pull requests.
+The built mod is in `build/libs/`. Each successful GitHub Actions build uploads a downloadable artifact named `simple-movable-block-entities` (main JAR and sources JAR); open the successful run under **Actions → Build → Artifacts**.
 
 ## Behavior
 
