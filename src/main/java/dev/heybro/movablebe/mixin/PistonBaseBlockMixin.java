@@ -1,6 +1,6 @@
 package dev.heybro.movablebe.mixin;
 
-import com.llamalad7.mixinextras.injector.ModifyArg;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.heybro.movablebe.MovableBlockEntityMoveHooks;
