@@ -4,6 +4,7 @@
     "#c:chests",
     "#minecraft:wooden_shelves",
     "#minecraft:wall_signs",
+    "#minecraft:banners",
 
     "minecraft:chest",
     "minecraft:trapped_chest",
@@ -22,14 +23,6 @@
     "minecraft:dispenser",
     "minecraft:dropper",
     "minecraft:lectern",
-    "minecraft:decorated_pot",
-
-    "minecraft:grindstone",
-    "minecraft:anvil",
-    "minecraft:chipped_anvil",
-    "minecraft:damaged_anvil",
-    "minecraft:composter",
-    "minecraft:daylight_detector",
 
     "computercraft:computer_normal",
     "computercraft:computer_advanced",

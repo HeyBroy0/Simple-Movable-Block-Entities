@@ -67,6 +67,6 @@ public final class MovablePistonEvents implements
         BlockState movedState,
         PistonMovingBlockEntity movingBlockEntity
     ) {
-        MovableBlockEntityMoveHooks.afterMove(level, pos, movedState);
+        MovableBlockEntityMoveHooks.afterMove(level, pos, movedState, movingBlockEntity);
     }
 }

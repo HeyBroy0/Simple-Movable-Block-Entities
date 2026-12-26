@@ -1,23 +1,40 @@
 package dev.heybro.movablebe.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyArg;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import dev.heybro.movablebe.MovableBlockEntityMoveHooks;
 import dev.heybro.movablebe.MovableBlockRules;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.piston.PistonBaseBlock;
+import net.minecraft.world.level.block.piston.MovingPistonBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Slice;
 
 /**
- * Ensure FrozenLib's block-entity removal-side-effect suppression is applied to every
- * block entity in this mod's allow-list. Live CC runtime capture occurs at FrozenLib's
- * own block-entity serialization hook, not at this later source-removal call.
+ * Normalize lecterns before they enter a moving-piston entity, and suppress block-entity
+ * removal side effects for movable containers while FrozenLib serializes their NBT.
  */
 @Mixin(PistonBaseBlock.class)
 public abstract class PistonBaseBlockMixin {
+    @ModifyArg(
+        method = "moveBlocks",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/world/level/block/piston/MovingPistonBlock;newMovingBlockEntity(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;ZZ)Lnet/minecraft/world/level/block/entity/BlockEntity;",
+            ordinal = 0
+        ),
+        index = 2,
+        require = 1
+    )
+    private BlockState movablebe$depowerLecternBeforePistonTransit(BlockState movedState) {
+        return MovableBlockEntityMoveHooks.prepareMovedState(movedState);
+    }
+
     @WrapOperation(
         method = "moveBlocks",
         at = @At(

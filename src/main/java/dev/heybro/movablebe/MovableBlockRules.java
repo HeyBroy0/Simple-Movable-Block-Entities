@@ -39,11 +39,6 @@ public final class MovableBlockRules {
         id("minecraft", "dispenser"),
         id("minecraft", "dropper"),
         id("minecraft", "lectern"),
-        id("minecraft", "decorated_pot"),
-        id("minecraft", "grindstone"),
-        id("minecraft", "anvil"),
-        id("minecraft", "chipped_anvil"),
-        id("minecraft", "damaged_anvil"),
         id("computercraft", "computer_normal"),
         id("computercraft", "computer_advanced"),
         id("computercraft", "turtle_normal"),
@@ -68,7 +63,9 @@ public final class MovableBlockRules {
             return false;
         }
 
-        if (isChest(state) || isShelf(state) || state.is(BlockTags.WALL_SIGNS)) {
+        if (isChest(state) || isShelf(state)
+            || state.is(BlockTags.WALL_SIGNS)
+            || state.is(BlockTags.BANNERS)) {
             return true;
         }
 
@@ -78,15 +75,17 @@ public final class MovableBlockRules {
     }
 
     /**
-     * These vanilla blocks have a hard-coded immovable piston reaction despite
-     * being ordinary blocks rather than block entities. The mixin changes only
-     * these four registry entries to NORMAL.
+     * These blocks are not made movable by the block-entity tag. The mixin changes
+     * only these specific vanilla block states to PUSH_PULL; their block entities
+     * (where present) are handled separately by FrozenLib.
      */
     public static boolean overridesPistonPushReaction(BlockState state) {
         return state.is(Blocks.GRINDSTONE)
             || state.is(Blocks.ANVIL)
             || state.is(Blocks.CHIPPED_ANVIL)
-            || state.is(Blocks.DAMAGED_ANVIL);
+            || state.is(Blocks.DAMAGED_ANVIL)
+            || state.is(Blocks.DAYLIGHT_DETECTOR)
+            || state.is(BlockTags.BANNERS);
     }
 
     public static boolean isChest(BlockState state) {
